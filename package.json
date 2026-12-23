@@ -1,0 +1,8 @@
+{
+  "name": "motech-tools",
+  "version": "1.0.0",
+  "description": "بوابة أدوات مو تك — ٢٠ أداة عربية مجانية في صفحة واحدة. Mo Tech tools hub.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات مو تك — ٢٠ أداة عربية مجانية</title>
+<meta name="description" content="عشرين أداة عربية مجانية تعمل في المتصفح بدون تسجيل ولا سيرفر: محتوى، مستندات، صور وPDF، فيديو، وأدوات ويب.">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #fff;
+    --ink: #16202b;
+    --muted: #5b6b7c;
+    --line: #e2e7ee;
+    --brand: #0f766e;
+    --brand-soft: #e6f4f1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.7 "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif;
+  }
+  header { padding: 40px 20px 8px; text-align: center; }
+  .badge {
+    display: inline-block;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  h1 { font-size: clamp(24px, 5vw, 34px); margin: 14px 0 8px; }
+  header p { margin: 0 auto; max-width: 620px; color: var(--muted); }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px 20px 60px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 24px 0 8px;
+  }
+  input[type=search] {
+    flex: 1 1 260px;
+    max-width: 420px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font: inherit;
+    background: #fff;
+  }
+  input[type=search]:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 22px; }
+  .chips button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .chips button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  #count { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card h2 { font-size: 17px; margin: 0; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+  .card .group { font-size: 12px; color: var(--brand); font-weight: 700; }
+  .card a {
+    color: var(--brand);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .card a:hover { text-decoration: underline; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 40px; }
+  footer a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">٢٠ أداة · مجانية بالكامل</span>
+  <h1>أدوات مو تك</h1>
+  <p>عشرين أداة عربية تعمل في المتصفح: بدون تسجيل، بدون سيرفر، وبدون ما بياناتك تسيب جهازك.</p>
+</header>
+<main>
+  <div class="controls">
+    <input type="search" id="q" placeholder="ابحث: فاتورة، PDF، فيديو، QR…" aria-label="ابحث في الأدوات">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="تصفية بالمجموعة"></div>
+  <p id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  كل أداة مفتوحة المصدر برخصة MIT — الكود على <a href="https://github.com/motechacademyeg">جيت هب</a>.
+</footer>
+<script type="module">
+  import { TOOLS, GROUPS, liveUrl, repoUrl, searchTools, byGroup } from './tools.js';
+
+  const $ = (id) => document.getElementById(id);
+  let group = 'الكل';
+
+  for (const name of GROUPS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(name === group));
+    button.addEventListener('click', () => {
+      group = name;
+      for (const other of $('chips').children) {
+        other.setAttribute('aria-pressed', String(other.textContent === group));
+      }
+      render();
+    });
+    $('chips').append(button);
+  }
+
+  function render() {
+    const list = byGroup(group, searchTools($('q').value));
+    const grid = $('grid');
+    grid.textContent = '';
+
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'مفيش أداة بالاسم ده. جرّب كلمة تانية.';
+      grid.append(empty);
+    }
+
+    for (const tool of list) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const tag = document.createElement('span');
+      tag.className = 'group';
+      tag.textContent = tool.group;
+
+      const title = document.createElement('h2');
+      title.textContent = tool.name;
+
+      const desc = document.createElement('p');
+      desc.textContent = tool.desc;
+
+      const link = document.createElement('a');
+      link.href = liveUrl(tool.slug);
+      link.textContent = 'افتح الأداة ←';
+
+      const code = document.createElement('a');
+      code.href = repoUrl(tool.slug);
+      code.textContent = 'الكود';
+      code.style.fontWeight = '400';
+
+      card.append(tag, title, desc, link, code);
+      grid.append(card);
+    }
+
+    $('count').textContent = `${list.length} أداة معروضة`;
+  }
+
+  $('q').addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>
